@@ -21,6 +21,10 @@ def create_book(book:Book,db:Session=Depends(get_db),current_user = Depends(get_
     db.commit()
     db.refresh(book_data)
     return book_data
+@router.get("/")
+def get_books(limit:int=10,skip:int=0,db:Session=Depends(get_db),current_user = Depends(get_current_user)):
+    books = (db.query(Books).filter(Books.id == current_user.id).offset(skip).limit(limit).all())
+    return books
 @router.get("/",response_model=list[Book_Response])
 def all_books(genre:str | None =None,available:bool | None=None,db:Session=Depends(get_db),current_user=Depends(get_current_user)):
     books = db.query(Books).filter(Books.owner_id == current_user.id)
